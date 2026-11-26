@@ -1,25 +1,50 @@
-# Assignment 2
-## Econ 8310 - Business Forecasting
+# Café Meal Purchase Prediction
 
-This assignment will make use of the models covered in Lessons 4 to 6. Models include:
+**Predicting which café transactions include a meal: comparing tree-based models, and why accuracy alone is misleading**
 
-- Decision Trees
-- Random Forests
-- Boosted Trees
+## Business question
+Given the items and total of a café transaction, did the customer buy a **meal**? Predicting meal demand helps a café plan food preparation, staffing and promotions.
 
-Your job will be to forecast whether or not an individual purchased a “meal” at Stedman’s Café. You may need to restructure the data in order to make appropriate forecasts, but I have done significant preparation of the data to streamline the cleaning process. You will be graded based on the following:
+## Data
+- **14,169 transactions** from a café's point-of-sale system (January to May 2019), course-provided
+- 80 features: transaction total, discounts, and the quantity of each item (coffee sizes, sodas, snacks, pastries…)
+- Target: `meal` (1 = bought a meal). Only **17.7%** of transactions include a meal, so the classes are imbalanced.
 
-- Your code executing without errors
-- Storing your models to make predictions on new data
-- Making reasonable predictions based on the data provided
-- Forecasting a score for each team during each week
+## Method
+1. **Time-based validation:** trained on older transactions and tested on the newest 20% (April 10 to May 2), just like predicting next month from past data. A random split would mix future and past transactions.
+2. **Baseline:** a "model" that always predicts *no meal*, to show what accuracy means here.
+3. Compared **Decision Tree, Random Forest and XGBoost** with accuracy, precision, recall, F1 and ROC AUC.
+4. Retrained the best model (highest F1) on all data, predicted the 1,000 test transactions, and examined feature importance.
 
-To complete this assignment, your code will need to contain the following:
-1. A forecasting algorithm named `model` using the sklearn or xgboost implementation of one of the models covered in lessons 4 to 6. Your dependent variable is the `meal` variable (indicating whether or not a purchase was classified as a meal or not), and may or may not use exogenous variables from the remainder of the dataset. The training data is stored at the following URL: https://github.com/dustywhite7/Econ8310/raw/master/AssignmentData/assignment3.csv
-2. A fitted model named `modelFit`. This should be a model instance capable of generating forecasts using new data in the same shape as the data used in part (1).
-3. A list or series of predictions using the data from the test period named `pred`. Your data should simply contain binary values (`1` or `0`, not boolean values) for whether or not you expect that an individual purchased a meal.
-Make sure that your forecast includes predictions for EACH observation! There are 1000 observations in the prediction timeframe. The data from which to generate predictions is stored at the following URL: https://github.com/dustywhite7/Econ8310/raw/master/AssignmentData/assignment3test.csv
+## Results (validation set)
 
-Note: While all models from lessons 4 to 6 are available to you, they may not all be good fits for the data. I recommend considering the data carefully, then choosing models to try. See which models seem to perform best on this data, and implement the best performer for the final submission of the project.
+| Model | Accuracy | Precision | Recall | F1 | ROC AUC |
+|---|---|---|---|---|---|
+| Baseline (always "no meal") | 82.6% | – | 0% | – | 0.50 |
+| Decision Tree | 87.4% | 77.4% | 39.0% | 0.52 | 0.86 |
+| **Random Forest** | **89.1%** | 71.2% | **62.4%** | **0.67** | **0.89** |
+| XGBoost | 88.1% | 73.0% | 50.0% | 0.59 | 0.89 |
 
-All code for this assignment should be written in the `assignment2.py` file found in the filetree.
+**Key insights:**
+- **Accuracy is misleading here.** Predicting "no meal" every time already scores 82.6% but catches zero meals. That's why the models are compared on **recall and F1**, which measure how many real meal purchases they find.
+- **Random Forest is the best model:** it finds **62% of meal purchases** (vs. 50% for XGBoost) while keeping precision above 70%.
+- **The transaction total is by far the strongest signal**, since meals cost more than drinks or snacks. Individual drinks and snacks add a little extra information.
+
+![Feature importance](feature_importance.png)
+
+## Files
+- `predict.py`: compares the models, trains the final model and saves the results
+- `modelFit.pkl`: trained Random Forest · `predictions.csv`: predictions for the test transactions
+- `assignment2.ipynb`: original notebook
+
+## Tools
+Python · pandas · scikit-learn · XGBoost · Matplotlib
+
+## How to run
+```bash
+pip install -r requirements.txt
+python predict.py
+```
+
+---
+*Original model built for ECON 8310 Business Forecasting, University of Nebraska Omaha; extended in 2026 with time-based validation, a baseline, and multi-metric model comparison.*
