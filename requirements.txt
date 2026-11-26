@@ -1,8 +1,6 @@
-statsmodels 
-pandas 
-numpy 
-ipynb
+pandas
 numpy
-scipy
 scikit-learn
 xgboost
+matplotlib
+joblib
